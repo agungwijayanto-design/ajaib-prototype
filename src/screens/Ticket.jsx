@@ -158,7 +158,7 @@ export default function Ticket({ stock, account, order, setOrder, plan, result, 
             <button type="button" className="btn outline" onClick={onOpenPlan}>{result.hasPlan ? 'Ubah' : 'Tambah'}</button>
           </div>
           <PlanCards result={result} plan={plan} />
-          <PlanSummary result={result} plan={plan} compact />
+          <PlanSummary result={result} plan={plan} base={order.price} compact />
         </div>
 
         <div className="tabs" role="tablist">

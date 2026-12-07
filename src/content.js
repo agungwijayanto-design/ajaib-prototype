@@ -43,10 +43,11 @@ export const DEFAULT_ORDER = {
   lots: 100,
 };
 
+// Semua opsi mati: trader yang menentukan sendiri (tanpa preset). Nilai hanya isian awal saat dicentang.
 export const DEFAULT_PLAN = {
-  tp: { on: false, price: 650 },
-  sl: { on: true, price: 470 },
-  ts: { on: true, pct: 3, triggerOn: true, trigger: 575 },
+  tp: { on: false, price: null },
+  sl: { on: false, price: null },
+  ts: { on: false, pct: 3, triggerOn: false, trigger: null },
 };
 
 export const ACCOUNTS = [

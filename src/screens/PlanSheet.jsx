@@ -15,9 +15,9 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
   const errByField = (...fs) => r.errors.filter((e) => fs.includes(e.field) && !['E5', 'E6'].includes(e.code));
 
   const fix = (code) => {
-    if (code === 'slOn') set('sl', { on: true });
+    if (code === 'slOn') set('sl', { on: true, price: draft.sl.price ?? floorTick(price * 0.94) });
     if (code === 'tpOff') set('tp', { on: false });
-    if (code === 'triggerOn') set('ts', { triggerOn: true });
+    if (code === 'triggerOn') set('ts', { triggerOn: true, trigger: draft.ts.trigger ?? ceilTick(price * 1.1) });
   };
   const notices = (field) => byField(field).map((w) => <Notice key={w.code} item={w} onFix={fix} />);
   const errors = (...fs) => errByField(...fs).map((e) => <Notice key={e.code + e.field} item={e} tone="err" />);
@@ -37,7 +37,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
           {/* Take Profit */}
           <div className="sec">
             <div className="check-row">
-              <Check on={draft.tp.on} onChange={(v) => set('tp', { on: v })} label="Take Profit" />
+              <Check on={draft.tp.on} onChange={(v) => set('tp', { on: v, price: draft.tp.price ?? ceilTick(price * 1.1) })} label="Take Profit" />
               <span className="name">Take Profit</span>
               <span className="kind">Limit</span>
             </div>
@@ -68,7 +68,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
           {/* Stop Loss */}
           <div className="sec">
             <div className="check-row">
-              <Check on={draft.sl.on} onChange={(v) => set('sl', { on: v })} label="Stop Loss" />
+              <Check on={draft.sl.on} onChange={(v) => set('sl', { on: v, price: draft.sl.price ?? floorTick(price * 0.94) })} label="Stop Loss" />
               <span className="name">Stop Loss</span>
               <span className="kind">Limit</span>
             </div>
@@ -131,7 +131,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
                     <span>Sebelum harga trigger tersentuh, posisi hanya dijaga Stop Loss.</span>
                   </div>
                   <Switch on={draft.ts.triggerOn && tsAllowed} disabled={!tsAllowed}
-                    onChange={(v) => set('ts', { triggerOn: v })} label="Aktifkan setelah harga naik" />
+                    onChange={(v) => set('ts', { triggerOn: v, trigger: draft.ts.trigger ?? ceilTick(price * 1.1) })} label="Aktifkan setelah harga naik" />
                 </div>
                 {!tsAllowed && notices('trigger')}
 

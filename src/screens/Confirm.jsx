@@ -7,7 +7,7 @@ import { rp, rpSigned } from '../lib/format.js';
 // Pola mengikuti "Konfirmasi Trailing Stop" Ajaib, ditambah skenario rencana dalam rupiah.
 // Muncul hanya saat Pengaturan Tambahan aktif (K6).
 export default function Confirm({ stock, order, plan, result, account, marketClosed, onClose, onSend }) {
-  const lines = planLines(result, plan);
+  const lines = planLines(result, plan, order.price);
   const gapPrice = result.sl !== null ? result.sl - 20 : null;
   const gapResult = gapPrice !== null ? pnlAt(gapPrice, order.price, result.shares) : null;
 
@@ -42,7 +42,7 @@ export default function Confirm({ stock, order, plan, result, account, marketClo
             <div className="s-head">Apa yang terjadi pada uangmu · hasil setelah fee</div>
             {lines.map((l) => (
               <div className="s-row" key={l.key}>
-                <p>{l.text}<br /><span className="faint">{l.note}</span></p>
+                <p>{l.node}<br /><span className="faint">{l.note}</span></p>
                 <span className={`amt ${l.amt >= 0 ? 'up' : 'down'}`}>{rpSigned(l.amt)}</span>
               </div>
             ))}

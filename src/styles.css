@@ -228,8 +228,10 @@ input { font: inherit; color: inherit; }
 .sim-btns button:disabled { color: var(--faint); cursor: default; }
 .sim input[type='range'] { width: 100%; }
 .sim-desktop { display: none; width: 300px; margin-left: 24px; background: #fff; border-radius: 16px; padding: 16px; align-self: flex-start; box-shadow: 0 10px 30px rgba(6, 9, 13, 0.1); }
-.sim-fab { position: absolute; right: 12px; top: 52px; z-index: 5; background: var(--ink-2); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; opacity: 0.85; }
+.sim-fab { position: absolute; right: 12px; bottom: 92px; z-index: 5; background: var(--ink-2); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; opacity: 0.85; }
 @media (min-width: 900px) {
   .sim-desktop { display: block; }
   .sim-fab, .sim-mobile { display: none; }
 }
+
+.summary .px { font-weight: 700; color: var(--ink); white-space: nowrap; }

@@ -59,6 +59,7 @@ export function fill(s, ctx, lots) {
   if (r.tsStop !== null) {
     return add({ ...next, phase: 'active', high: ctx.order.price, stop: r.tsStop }, `Trailing Stop langsung aktif dengan stop Rp${r.tsStop}.`);
   }
+  if (!r.hasPlan) return add({ ...next, phase: 'waiting' }, 'Tidak ada rencana keluar yang terpasang.');
   return add({ ...next, phase: 'waiting' }, 'Rencana aktif dengan Stop Loss dan Take Profit.');
 }
 
