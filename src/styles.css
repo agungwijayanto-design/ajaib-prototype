@@ -180,3 +180,56 @@ input { font: inherit; color: inherit; }
 .summary .s-row { display: flex; gap: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.4; border-top: 1px solid var(--line); }
 .summary .s-row p { margin: 0; flex: 1; }
 .summary .s-row .amt { font-weight: 900; white-space: nowrap; }
+
+/* Konfirmasi */
+.confirm-hero { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 14px; }
+.confirm-hero .logo { width: 44px; height: 44px; border-radius: 50%; background: var(--blue-tint); color: var(--blue-dark); display: grid; place-items: center; font-weight: 900; margin-bottom: 6px; }
+.confirm-hero .big { font-size: 26px; font-weight: 900; margin-top: 8px; }
+.kv-list { font-size: 14px; }
+.kv-list > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.kv-list > div span:first-child { color: var(--muted); }
+.kv-list > div.strong span { font-weight: 900; color: var(--ink); }
+.sh-foot.two { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.sh-foot.two .btn { height: 52px; }
+
+/* Status */
+.st-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.blue { color: var(--blue); }
+.pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface); color: var(--muted); white-space: nowrap; }
+.pill.blue { background: var(--blue-tint); color: var(--blue-dark); }
+.pill.warn { background: var(--warn-tint); color: #5c3d00; }
+.pill.up { background: var(--up-tint); color: var(--up); }
+.pill.down { background: var(--down-tint); color: var(--error); }
+.phases { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); padding: 0; margin: 14px 0 4px; font-size: 10.5px; color: var(--faint); text-align: center; }
+.phases li { position: relative; padding-top: 16px; }
+.phases li::before { content: ''; position: absolute; top: 5px; left: -50%; right: 50%; height: 2px; background: var(--line); }
+.phases li:first-child::before { display: none; }
+.phases .dot { position: absolute; top: 0; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+.phases li.past { color: var(--muted); }
+.phases li.past .dot, .phases li.past::before, .phases li.now::before { background: var(--blue); }
+.phases li.now { color: var(--ink); font-weight: 700; }
+.phases li.now .dot { background: var(--blue); box-shadow: 0 0 0 4px var(--blue-tint); }
+.notice.info { background: var(--blue-tint); color: var(--ink-2); }
+.notice.ok { background: var(--up-tint); color: #1d6b3d; }
+.card-title { margin: 0 0 6px; font-size: 15px; }
+.log { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.log li + li { margin-top: 4px; }
+.ok-badge { width: 72px; height: 72px; margin: 8px auto 0; border-radius: 50%; background: #2bd4c4; color: #fff; font-size: 36px; display: grid; place-items: center; }
+
+/* Panel simulasi */
+.sim { font-size: 13px; }
+.sim h3 { margin: 0 0 4px; font-size: 16px; }
+.sim > p { margin: 0 0 12px; }
+.sim-group { border-top: 1px solid var(--line); padding: 10px 0; }
+.sim-group b { display: block; margin-bottom: 8px; }
+.sim-toggle { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.sim-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.sim-btns button { border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; background: #fff; }
+.sim-btns button:disabled { color: var(--faint); cursor: default; }
+.sim input[type='range'] { width: 100%; }
+.sim-desktop { display: none; width: 300px; margin-left: 24px; background: #fff; border-radius: 16px; padding: 16px; align-self: flex-start; box-shadow: 0 10px 30px rgba(6, 9, 13, 0.1); }
+.sim-fab { position: absolute; right: 12px; top: 52px; z-index: 5; background: var(--ink-2); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; opacity: 0.85; }
+@media (min-width: 900px) {
+  .sim-desktop { display: block; }
+  .sim-fab, .sim-mobile { display: none; }
+}
