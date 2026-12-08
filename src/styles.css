@@ -192,6 +192,7 @@ input { font: inherit; color: inherit; }
 .kv-list > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
 .kv-list > div span:first-child { color: var(--muted); flex-shrink: 0; }
 .kv-list > div span + span { text-align: right; }
+.kv-list.compact > div { padding: 3px 0; }
 .kv-list > div.strong span { font-weight: 900; color: var(--ink); }
 .sh-foot.two { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
 .sh-foot.two .btn { height: 52px; }

@@ -81,7 +81,7 @@ export default function SimPanel({ stock, screen, sim, order, result, flags, set
             <b>Kejadian lain</b>
             <div className="sim-btns">
               <button type="button" onClick={actions.fail}>Rencana gagal dibuat</button>
-              <button type="button" onClick={actions.sellAll}>Jual manual semua</button>
+              <button type="button" onClick={actions.sellAll}>Jual manual semua (rencana batal)</button>
             </div>
           </div>
         </>

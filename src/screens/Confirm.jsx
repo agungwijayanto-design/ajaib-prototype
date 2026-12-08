@@ -25,14 +25,14 @@ export default function Confirm({ stock, order, plan, result, account, marketClo
             <b>{stock.code}</b>
             <span className="muted">{stock.name}</span>
             <div className="big">{rp(result.total)}</div>
-            <span className="muted">Beli {order.lots} lot di {rp(order.price)}</span>
+            <span className="muted">{order.lots} lot</span>
           </div>
 
-          <div className="kv-list">
+          <div className="kv-list compact">
             <div><span>Nilai order</span><span>{rp(result.value)}</span></div>
             <div><span>Fee beli (0,15%)</span><span>{rp(result.fee)}</span></div>
             <div className="strong"><span>Total Beli</span><span>{rp(result.total)}</span></div>
-            <div><span>Sisa Buying Power</span><span>{rp(account.buyingPower - result.total)}</span></div>
+            <div><span>Harga</span><span>{rp(order.price)}</span></div>
             <div><span>Periode</span><span>Order hari ini</span></div>
           </div>
           {marketClosed && <div className="notice warn">Market tutup. Order beli antre dan dikirim saat sesi dibuka.</div>}
