@@ -33,8 +33,7 @@ export default function Confirm({ stock, order, plan, result, account, marketClo
             <div><span>Fee beli (0,15%)</span><span>{rp(result.fee)}</span></div>
             <div className="strong"><span>Total Beli</span><span>{rp(result.total)}</span></div>
             <div><span>Sisa Buying Power</span><span>{rp(account.buyingPower - result.total)}</span></div>
-            <div><span>Periode order beli</span><span>Hari</span></div>
-            <div><span>Rencana berlaku</span><span>Sampai posisi ditutup</span></div>
+            <div><span>Periode</span><span>Order hari ini; rencana sampai posisi ditutup</span></div>
           </div>
           {marketClosed && <div className="notice warn">Market tutup. Order beli antre dan dikirim saat sesi dibuka.</div>}
 

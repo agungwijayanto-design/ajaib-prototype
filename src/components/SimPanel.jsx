@@ -1,9 +1,25 @@
 import React from 'react';
 import { validPrices } from '../lib/sim.js';
+import { ceilTick, floorTick, tickSize } from '../lib/plan.js';
 import { rp } from '../lib/format.js';
+import { signedPct } from './PlanSummary.jsx';
+
+// Tombol "setelah trigger tersentuh": dihitung dari harga tertinggi dan stop saat ini.
+function afterTrigger(sim, sl) {
+  const high = sim.high;
+  const stop = Math.max(sim.stop, sl ?? 0);
+  let above = floorTick((high + stop) / 2);
+  if (above <= stop) above = ceilTick(stop + tickSize(stop));
+  return [
+    { key: 'above', label: 'Turun, belum kena stop', p: above, gap: false, show: above < high },
+    { key: 'stop', label: 'Turun ke stop', p: stop, gap: false, show: true },
+    { key: 'gap', label: 'Gap melewati stop', p: floorTick(stop * 0.95), gap: true, show: true },
+    { key: 'up', label: 'Naik lagi', p: ceilTick(high * 1.05), gap: false, show: true },
+  ].filter((b) => b.show);
+}
 
 // Panel simulasi: hanya untuk demo, bukan bagian dari aplikasi.
-export default function SimPanel({ stock, screen, sim, order, flags, setFlags, actions, onResetPage, onResetAll }) {
+export default function SimPanel({ stock, screen, sim, order, result, flags, setFlags, actions, onResetPage, onResetAll }) {
   const prices = validPrices(stock.arb, 700); // di atas ARA hari ini = hari berikutnya
   const idx = sim ? Math.max(0, prices.indexOf(sim.last)) : 0;
   const onStatus = screen === 'status' && sim;
@@ -13,18 +29,18 @@ export default function SimPanel({ stock, screen, sim, order, flags, setFlags, a
       <h3>Panel simulasi</h3>
       <p className="muted">Bukan bagian dari aplikasi. Dipakai untuk menunjukkan setiap kondisi dalam satu menit.</p>
 
-      <div className="sim-group">
+      {['ticket', 'status'].includes(screen) && <div className="sim-group">
         <b>Sebelum order</b>
         <label className="sim-toggle"><input type="checkbox" checked={flags.lowFunds} onChange={(e) => setFlags({ ...flags, lowFunds: e.target.checked })} /> Dana kurang</label>
         <label className="sim-toggle"><input type="checkbox" checked={flags.marketClosed} onChange={(e) => setFlags({ ...flags, marketClosed: e.target.checked })} /> Market tutup</label>
-      </div>
+      </div>}
 
       {onStatus ? (
         <>
           <div className="sim-group">
             <b>Order beli</b>
             <div className="sim-btns">
-              <button type="button" disabled={sim.phase !== 'order'} onClick={() => actions.fill(order.lots)}>Terisi penuh</button>
+              <button type="button" disabled={!(sim.phase === 'order' || (sim.orderStatus === 'Partial Matched' && !['done', 'cancelled'].includes(sim.phase)))} onClick={() => actions.fill(order.lots)}>Terisi penuh</button>
               <button type="button" disabled={sim.phase !== 'order'} onClick={() => actions.fill(Math.max(1, Math.floor(order.lots * 0.4)))}>Terisi sebagian (40%)</button>
             </div>
           </div>
@@ -34,11 +50,24 @@ export default function SimPanel({ stock, screen, sim, order, flags, setFlags, a
             <input type="range" min="0" max={prices.length - 1} value={idx} aria-label="Harga terakhir"
               onChange={(e) => actions.price(prices[Number(e.target.value)])} />
             <div className="sim-btns">
-              {[480, 520, 575, 600, 650, 630].map((p) => (
+              {[480, 520, 575, 600, 630, 650].map((p) => (
                 <button type="button" key={p} onClick={() => actions.price(p)}>{p}</button>
               ))}
             </div>
           </div>
+          {sim.phase === 'active' && sim.high !== null && (
+            <div className="sim-group">
+              <b>Setelah trigger tersentuh</b>
+              <span className="muted">Persen dari harga tertinggi {rp(sim.high)}.</span>
+              <div className="sim-btns">
+                {afterTrigger(sim, result.sl).map((b) => (
+                  <button type="button" key={b.key} onClick={() => (b.gap ? actions.gap(b.p) : actions.price(b.p))}>
+                    {b.label}: {rp(b.p)} ({signedPct(b.p, sim.high)})
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="sim-group">
             <b>Kondisi pasar</b>
             <div className="sim-btns">

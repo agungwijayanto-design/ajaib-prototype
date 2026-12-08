@@ -118,6 +118,9 @@ input { font: inherit; color: inherit; }
 .plan-item .kv strong { color: var(--ink); }
 .tag { font-size: 11px; color: var(--faint); }
 .tag.new { color: var(--blue); font-weight: 700; }
+.chip-new { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--down, #f65858); color: #fff; font-size: 10.5px; font-weight: 700; vertical-align: 2px; }
+.btn.text { background: none; border: 0; color: var(--blue); font-weight: 700; margin-top: 8px; }
+.toast-note { text-align: center; font-size: 12.5px; margin: 6px 0 0; }
 
 /* Peringatan dan error rencana */
 .notice { display: flex; gap: 8px; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; margin-top: 10px; }
@@ -182,12 +185,13 @@ input { font: inherit; color: inherit; }
 .summary .s-row .amt { font-weight: 900; white-space: nowrap; }
 
 /* Konfirmasi */
-.confirm-hero { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 14px; }
-.confirm-hero .logo { width: 44px; height: 44px; border-radius: 50%; background: var(--blue-tint); color: var(--blue-dark); display: grid; place-items: center; font-weight: 900; margin-bottom: 6px; }
-.confirm-hero .big { font-size: 26px; font-weight: 900; margin-top: 8px; }
+.confirm-hero { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0 0 8px; }
+.confirm-hero .logo { width: 36px; height: 36px; border-radius: 50%; background: var(--blue-tint); color: var(--blue-dark); display: grid; place-items: center; font-weight: 900; margin-bottom: 6px; }
+.confirm-hero .big { font-size: 24px; font-weight: 900; margin-top: 4px; }
 .kv-list { font-size: 14px; }
 .kv-list > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
-.kv-list > div span:first-child { color: var(--muted); }
+.kv-list > div span:first-child { color: var(--muted); flex-shrink: 0; }
+.kv-list > div span + span { text-align: right; }
 .kv-list > div.strong span { font-weight: 900; color: var(--ink); }
 .sh-foot.two { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
 .sh-foot.two .btn { height: 52px; }

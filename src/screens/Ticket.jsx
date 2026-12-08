@@ -40,36 +40,6 @@ export function OrderbookPanel({ stock }) {
   );
 }
 
-function PlanCards({ result, plan }) {
-  return (
-    <>
-      {plan.tp.on && (
-        <div className="plan-item">
-          <div className="h"><b>Take Profit</b><span className="tag">Limit</span></div>
-          <div className="kv"><span>Harga Aktivasi: <strong>{rp(plan.tp.price)}</strong></span></div>
-        </div>
-      )}
-      {plan.sl.on && (
-        <div className="plan-item">
-          <div className="h"><b>Stop Loss</b><span className="tag">Limit</span></div>
-          <div className="kv"><span>Harga Aktivasi: <strong>{rp(plan.sl.price)}</strong></span></div>
-        </div>
-      )}
-      {plan.ts.on && (
-        <div className="plan-item">
-          <div className="h">
-            <b>Trailing Stop</b>
-            {result.triggerOn && <span className="tag new">Aktif setelah {rp(plan.ts.trigger)}</span>}
-          </div>
-          <div className="kv">
-            <span>Harga Stop Awal: <strong>{result.tsStop !== null ? rp(result.tsStop) : '-'}</strong></span>
-            <span>Persentase: <strong>{pctText(plan.ts.pct)}</strong></span>
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
 
 export default function Ticket({ stock, account, order, setOrder, plan, result, onBack, onOpenPlan, onSubmit }) {
   const [tab, setTab] = useState('orderbook');
@@ -157,7 +127,6 @@ export default function Ticket({ stock, account, order, setOrder, plan, result, 
             </div>
             <button type="button" className="btn outline" onClick={onOpenPlan}>{result.hasPlan ? 'Ubah' : 'Tambah'}</button>
           </div>
-          <PlanCards result={result} plan={plan} />
           <PlanSummary result={result} plan={plan} base={order.price} compact />
         </div>
 

@@ -42,10 +42,15 @@ function finish(s, ctx, price, reason) {
   const shares = s.filledLots * 100;
   const pnl = pnlAt(price, ctx.order.price, shares);
   return add({ ...s, phase: 'done', last: price, exit: { price, reason, pnl } },
-    `${reason} Terjual ${s.filledLots} lot di Rp${price}. Hasil setelah fee: ${pnl >= 0 ? '+' : '−'}Rp${Math.abs(pnl).toLocaleString('id-ID')}.`);
+    `${reason ? `${reason} ` : ''}Terjual ${s.filledLots} lot di Rp${price}. Hasil setelah fee: ${pnl >= 0 ? '+' : '−'}Rp${Math.abs(pnl).toLocaleString('id-ID')}.`);
 }
 
 export function fill(s, ctx, lots) {
+  // Terisi sebagian lalu terisi penuh: sisa lot ikut masuk ke rencana.
+  if (s.orderStatus === 'Partial Matched' && lots === ctx.order.lots && !['done', 'cancelled'].includes(s.phase)) {
+    const rest = lots - s.filledLots;
+    return add({ ...s, filledLots: lots, orderStatus: 'Matched' }, `Sisa ${rest} lot terisi. Rencana kini berlaku untuk ${lots} lot.`);
+  }
   if (s.phase !== 'order') return s;
   const partial = lots < ctx.order.lots;
   let next = { ...s, filledLots: lots, orderStatus: partial ? 'Partial Matched' : 'Matched', marketClosed: false };
@@ -54,7 +59,7 @@ export function fill(s, ctx, lots) {
     : `Order beli terisi ${lots} lot di Rp${ctx.order.price}.`);
   const r = ctx.result;
   if (r.triggerOn) {
-    return add({ ...next, phase: 'waiting' }, `Rencana aktif. Menunggu harga menyentuh Rp${r.trigger}; sebelum itu Stop Loss Rp${r.sl ?? '-'} yang menjaga.`);
+    return add({ ...next, phase: 'waiting' }, `Rencana aktif. Menunggu harga menyentuh Rp${r.trigger}.${r.sl !== null ? ` Sebelum itu Stop Loss Rp${r.sl} yang menjaga.` : ''}`);
   }
   if (r.tsStop !== null) {
     return add({ ...next, phase: 'active', high: ctx.order.price, stop: r.tsStop }, `Trailing Stop langsung aktif dengan stop Rp${r.tsStop}.`);
@@ -73,7 +78,7 @@ export function setPrice(s, ctx, price, { gap = false } = {}) {
   if (r.tp !== null && price >= r.tp) return finish(next, ctx, r.tp, `Take Profit Rp${r.tp} tercapai.`);
 
   if (s.phase === 'waiting') {
-    if (r.sl !== null && price <= r.sl) return hit(next, ctx, price, r.sl, 'Stop Loss');
+    if (r.sl !== null && price <= r.sl) return hit(next, ctx, price, r.sl, 'Stop Loss', gap);
     if (r.triggerOn && price >= r.trigger) {
       const stop = floorTick(price * (1 - r.trailPct / 100));
       next = { ...next, phase: 'active', high: price, stop };
@@ -90,18 +95,20 @@ export function setPrice(s, ctx, price, { gap = false } = {}) {
     if (stop > s.stop) next = add(next, `Harga tertinggi Rp${high}. Stop naik ke Rp${stop}.`);
     next = { ...next, high, stop };
     const effective = Math.max(stop, r.sl ?? 0);
-    if (price <= effective) return hit(next, ctx, price, effective, 'Trailing Stop');
+    if (price <= effective) return hit(next, ctx, price, effective, effective === stop ? 'Trailing Stop' : 'Stop Loss', gap);
   }
   return next;
 }
 
-function hit(s, ctx, price, level, kind) {
+// Saat sesi berjalan, harga turun melewati level stop, jadi order jual terisi di sekitar level itu.
+// Terisi di bawah stop hanya saat gap: harga dibuka langsung di bawah stop.
+function hit(s, ctx, price, level, kind, gap = false) {
   let next = add({ ...s, phase: 'hit' }, `${kind} Rp${level} tersentuh. Order jual market dikirim.`);
   if (s.arbLock) {
     return add({ ...next, phase: 'unfilled' }, `Harga di ARB Rp${ctx.stock.arb} tanpa pembeli. Order jual antre dan belum terisi.`);
   }
-  const fillPrice = Math.min(price, level);
-  return finish(next, ctx, fillPrice, fillPrice < level ? `Harga melewati level stop (gap). ` : '');
+  const fillPrice = gap ? Math.min(price, level) : level;
+  return finish(next, ctx, fillPrice, fillPrice < level ? `Harga dibuka di bawah stop (gap), terisi di harga tersedia.` : '');
 }
 
 export function arb(s, ctx) {
@@ -116,7 +123,7 @@ export function buyersReturn(s, ctx) {
 
 export function failPlan(s) {
   if (s.phase === 'done') return s;
-  return add({ ...s, phase: 'failed' }, 'Rencana gagal dipasang setelah order terisi. Notifikasi dikirim: posisi saat ini tanpa rencana.');
+  return add({ ...s, phase: 'failed' }, 'Rencana gagal dipasang setelah order terisi. Notifikasi dikirim: posisimu saat ini tidak terlindungi.');
 }
 
 export function reinstall(s, ctx) {

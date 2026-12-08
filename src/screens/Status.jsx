@@ -26,6 +26,7 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall 
   const shares = sim.filledLots * 100;
   const effectiveStop = sim.stop !== null ? Math.max(sim.stop, result.sl ?? 0) : result.sl;
   const locked = sim.phase === 'active' && effectiveStop !== null && shares > 0 ? pnlAt(effectiveStop, order.price, shares) : null;
+  const floating = ['waiting', 'active'].includes(sim.phase) && shares > 0 ? pnlAt(sim.last, order.price, shares) : null;
   const toTrigger = sim.phase === 'waiting' && result.triggerOn ? result.trigger - sim.last : null;
 
   return (
@@ -44,23 +45,23 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall 
         <Phases phase={sim.phase} />
 
         {sim.phase === 'waiting' && toTrigger !== null && (
-          <div className="notice info">Kurang {rp(Math.max(0, toTrigger))} ({(Math.max(0, toTrigger) / sim.last * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%) ke trigger {rp(result.trigger)}. {result.sl !== null ? `SL ${rp(result.sl)} menjaga.` : 'Belum ada SL.'}</div>
+          <div className="notice info"><span>Kurang {rp(Math.max(0, toTrigger))} ({(Math.max(0, toTrigger) / sim.last * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%) ke trigger {rp(result.trigger)}. {result.sl !== null ? `SL ${rp(result.sl)} menjaga.` : 'Belum ada SL.'}</span></div>
         )}
         {sim.phase === 'active' && locked !== null && (
-          <div className="notice info">Stop saat ini {rp(effectiveStop)}, terkunci <b>{rpSigned(locked)}</b> termasuk fee.</div>
+          <div className="notice info"><span>Stop saat ini {rp(effectiveStop)}, terkunci min. <b>{rpSigned(locked)}</b> termasuk fee.</span></div>
         )}
         {sim.phase === 'unfilled' && (
-          <div className="notice warn">Stop sudah tersentuh, tetapi harga di ARB {rp(stock.arb)} tanpa pembeli. Order jual tetap antre sampai sesi berakhir, lalu dikirim ulang di sesi berikutnya.</div>
+          <div className="notice warn"><span>Stop sudah tersentuh, tetapi harga di ARB {rp(stock.arb)} tanpa pembeli. Order jual tetap antre sampai sesi berakhir, lalu dikirim ulang di sesi berikutnya.</span></div>
         )}
         {sim.phase === 'done' && sim.exit && (
-          <div className={`notice ${sim.exit.pnl >= 0 ? 'ok' : 'err'}`}>Terjual {sim.filledLots} lot di {rp(sim.exit.price)}. Hasil setelah fee <b>{rpSigned(sim.exit.pnl)}</b>.</div>
+          <div className={`notice ${sim.exit.pnl >= 0 ? 'ok' : 'err'}`}><span>Terjual {sim.filledLots} lot di {rp(sim.exit.price)}. Hasil setelah fee <b>{rpSigned(sim.exit.pnl)}</b>.</span></div>
         )}
         {sim.phase === 'failed' && (
-          <div className="notice err">Rencana gagal dipasang. Posisimu saat ini tidak punya Stop Loss maupun Trailing Stop.
-            <button type="button" className="act" onClick={onReinstall}>Pasang ulang</button>
+          <div className="notice err"><span>Rencana gagal dipasang. Posisimu saat ini tidak terlindungi.
+            <button type="button" className="act" onClick={onReinstall}>Pasang ulang</button></span>
           </div>
         )}
-        {sim.phase === 'cancelled' && <div className="notice warn">Rencana batal karena posisi sudah dijual manual.</div>}
+        {sim.phase === 'cancelled' && <div className="notice warn"><span>Rencana batal karena posisi sudah dijual manual.</span></div>}
       </div>
 
       <div className="card">
@@ -71,6 +72,9 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall 
           <div><span>Harga Stop Awal (saat aktif)</span><span>{result.tsStop !== null ? rp(result.tsStop) : '-'}</span></div>
           <div><span>Harga Tertinggi</span><span>{sim.high !== null ? rp(sim.high) : '-'}</span></div>
           <div className="strong"><span>Harga Stop Saat Ini</span><span>{sim.stop !== null ? rp(sim.stop) : '-'}</span></div>
+          {floating !== null && (
+            <div><span>Untung belum terealisasi (termasuk fee)</span><span className={floating >= 0 ? 'up' : 'down'}>{rpSigned(floating)}</span></div>
+          )}
           <div><span>Stop Loss</span><span>{result.sl !== null ? rp(result.sl) : '-'}</span></div>
           <div><span>Take Profit</span><span>{result.tp !== null ? rp(result.tp) : '-'}</span></div>
         </div>

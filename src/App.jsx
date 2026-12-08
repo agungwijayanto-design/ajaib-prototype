@@ -16,12 +16,12 @@ function Intro({ onStart }) {
       <p className="muted" style={{ fontSize: 13, margin: 0 }}>Prototipe case study · bukan aplikasi resmi Ajaib</p>
       <h1 style={{ fontSize: 26, fontWeight: 900, lineHeight: 1.25 }}>Rencana keluar bersyarat, dipasang saat membeli</h1>
       <p style={{ lineHeight: 1.6 }}>
-        Trailing Stop di Ajaib langsung aktif dari harga beli. Trader yang tidak bisa terus memantau layar harus memilih antara stop ketat
+        Trailing Stop di Ajaib langsung aktif sejak order beli terisi. Trader yang tidak bisa terus memantau layar harus memilih antara stop ketat
         yang kena fluktuasi sesaat, atau kembali ke aplikasi untuk memasangnya belakangan.
       </p>
       <p style={{ lineHeight: 1.6 }}>
         Prototipe ini menggabungkan blok yang sudah ada di Ajaib: Trailing Stop baru berjalan setelah harga mencapai trigger, Stop Loss menjaga
-        sebelum itu, dan konsekuensinya ditulis dalam rupiah sebelum order dikirim.
+        sebelum itu jika diaktifkan, dan konsekuensinya dijelaskan sebelum order dikirim.
       </p>
       <p className="muted" style={{ fontSize: 13, lineHeight: 1.6 }}>Coba: Beli → Ubah Pengaturan Tambahan → Beli → Kirim Order, lalu gerakkan harga di panel simulasi. Data ABCD fiktif; fee mengikuti Ajaib (beli 0,15%, jual 0,25%).</p>
       <button type="button" className="btn primary block" style={{ marginTop: 16 }} onClick={onStart}>Mulai</button>
@@ -30,6 +30,7 @@ function Intro({ onStart }) {
 }
 
 function SentSheet({ marketClosed, onSee, onClose }) {
+  const [toast, setToast] = useState(false);
   return (
     <div className="scrim" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label="Order Beli Dikirim" onClick={(e) => e.stopPropagation()}>
@@ -40,7 +41,11 @@ function SentSheet({ marketClosed, onSee, onClose }) {
           <h2 style={{ fontSize: 22, margin: '12px 0 6px' }}>Order Beli Dikirim</h2>
           <p className="muted" style={{ margin: 0 }}>{marketClosed ? 'Market tutup. Order antre dan dikirim saat sesi dibuka; rencana aktif setelah order terisi.' : 'Rencana aktif setelah order terisi. Pantau fasenya di Keterangan Order.'}</p>
         </div>
-        <div className="sh-foot"><button type="button" className="btn primary block" onClick={onSee}>Lihat Order</button></div>
+        <div className="sh-foot">
+          <button type="button" className="btn primary block" onClick={onSee}>Lihat Order</button>
+          <button type="button" className="btn text block" onClick={() => setToast(true)}>Bagikan ke Feed</button>
+          {toast && <p className="muted toast-note" role="status">Bagikan ke Feed tidak tersedia di prototipe.</p>}
+        </div>
       </div>
     </div>
   );
@@ -85,7 +90,7 @@ export default function App() {
   };
 
   const panel = (
-    <SimPanel stock={stock} screen={screen} sim={sim} order={order} flags={flags} setFlags={setFlags} actions={actions} onResetPage={resetPage} onResetAll={resetAll} />
+    <SimPanel stock={stock} screen={screen} sim={sim} order={order} result={result} flags={flags} setFlags={setFlags} actions={actions} onResetPage={resetPage} onResetAll={resetAll} />
   );
 
   return (

@@ -37,7 +37,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
           {/* Take Profit */}
           <div className="sec">
             <div className="check-row">
-              <Check on={draft.tp.on} onChange={(v) => set('tp', { on: v, price: draft.tp.price ?? ceilTick(price * 1.1) })} label="Take Profit" />
+              <Check on={draft.tp.on} onChange={(v) => set('tp', { on: v, price: draft.tp.price ?? ceilTick(price * 1.2) })} label="Take Profit" />
               <span className="name">Take Profit</span>
               <span className="kind">Limit</span>
             </div>
@@ -117,14 +117,14 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
                       onCommit={(v) => set('ts', { pct: v })} />
                   </div>
                 </div>
-                <p className="est">{draft.ts.triggerOn && tsAllowed ? 'Stop dihitung dari harga trigger, dibulatkan ke bawah.' : 'Stop dihitung dari harga beli, dibulatkan ke bawah.'}</p>
+                <p className="est">Jual saat harga turun {Number(draft.ts.pct).toLocaleString('id-ID')}% dari harga tertinggi terakhir.</p>
                 {errors('ts')}
                 {notices('ts')}
 
                 <div className="switch-row">
                   <div className="txt">
-                    <b>Aktifkan setelah harga naik <span className="tag new">Baru</span></b>
-                    <span>Sebelum trigger, Stop Loss yang menjaga.</span>
+                    <b>Aktifkan setelah harga naik <span className="chip-new">Baru</span></b>
+                    <span>Trailing baru berjalan setelah harga mencapai trigger.</span>
                   </div>
                   <Switch on={draft.ts.triggerOn && tsAllowed} disabled={!tsAllowed}
                     onChange={(v) => set('ts', { triggerOn: v, trigger: draft.ts.trigger ?? ceilTick(price * 1.1) })} label="Aktifkan setelah harga naik" />
@@ -149,7 +149,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
                       </div>
                     </div>
                     {r.planValid && r.lockedResult !== null && (
-                      <p className="est">Saat {rp(r.trigger)} tersentuh: stop {rp(r.tsStop)}, terkunci <strong>{rpSigned(r.lockedResult)}</strong>.</p>
+                      <p className="est">Saat {rp(r.trigger)} tersentuh: stop {rp(r.tsStop)}, terkunci min. <strong>{rpSigned(r.lockedResult)}</strong> (termasuk fee).</p>
                     )}
                     {errors('trigger')}
                     {notices('trigger')}
