@@ -123,11 +123,15 @@ export function buyersReturn(s, ctx) {
 
 export function failPlan(s) {
   if (s.phase === 'done') return s;
-  return add({ ...s, phase: 'failed' }, 'Rencana gagal dipasang setelah order terisi. Notifikasi dikirim: posisimu saat ini tidak terlindungi.');
+  return add({ ...s, phase: 'failed' }, s.filledLots > 0
+    ? 'Rencana gagal dipasang setelah order terisi. Notifikasi dikirim: posisimu saat ini tidak terlindungi.'
+    : 'Rencana gagal dipasang. Notifikasi dikirim: pasang ulang sebelum order terisi.');
 }
 
 export function reinstall(s, ctx) {
   if (s.phase !== 'failed') return s;
+  // Order belum terisi: rencana kembali menunggu order, tombol order beli tetap bisa dipakai.
+  if (s.filledLots === 0) return add({ ...s, phase: 'order' }, 'Rencana dipasang ulang. Menunggu order beli terisi.');
   return add({ ...s, phase: ctx.result.triggerOn ? 'waiting' : 'active', high: s.high ?? ctx.order.price, stop: s.stop ?? ctx.result.tsStop }, 'Rencana dipasang ulang.');
 }
 

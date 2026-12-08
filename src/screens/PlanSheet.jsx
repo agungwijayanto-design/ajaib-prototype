@@ -100,7 +100,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
           <div className="sec">
             <div className="check-row">
               <Check on={draft.ts.on} onChange={(v) => set('ts', { on: v })} label="Trailing Stop" />
-              <span className="name">Trailing Stop</span>
+              <span className="name">Trailing Stop{!draft.ts.on && <span className="chip-new">Baru</span>}</span>
             </div>
             {draft.ts.on && (
               <>

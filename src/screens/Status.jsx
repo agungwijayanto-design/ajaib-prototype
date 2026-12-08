@@ -57,7 +57,7 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall 
           <div className={`notice ${sim.exit.pnl >= 0 ? 'ok' : 'err'}`}><span>Terjual {sim.filledLots} lot di {rp(sim.exit.price)}. Hasil setelah fee <b>{rpSigned(sim.exit.pnl)}</b>.</span></div>
         )}
         {sim.phase === 'failed' && (
-          <div className="notice err"><span>Rencana gagal dipasang. Posisimu saat ini tidak terlindungi.
+          <div className="notice err"><span>Rencana gagal dipasang. {sim.filledLots > 0 ? 'Posisimu saat ini tidak terlindungi.' : 'Pasang ulang sebelum order terisi.'}
             <button type="button" className="act" onClick={onReinstall}>Pasang ulang</button></span>
           </div>
         )}

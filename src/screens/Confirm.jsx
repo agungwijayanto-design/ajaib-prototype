@@ -13,10 +13,10 @@ export default function Confirm({ stock, order, plan, result, account, marketClo
 
   return (
     <div className="scrim" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label="Konfirmasi Order dan Rencana" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="Konfirmasi Order" onClick={(e) => e.stopPropagation()}>
         <div className="grab" />
         <div className="sh-head">
-          <h2>Konfirmasi Order dan Rencana</h2>
+          <h2>Konfirmasi Order</h2>
           <button type="button" className="icon-btn" aria-label="Tutup" onClick={onClose}><CloseIcon /></button>
         </div>
         <div className="sh-body">
@@ -33,7 +33,7 @@ export default function Confirm({ stock, order, plan, result, account, marketClo
             <div><span>Fee beli (0,15%)</span><span>{rp(result.fee)}</span></div>
             <div className="strong"><span>Total Beli</span><span>{rp(result.total)}</span></div>
             <div><span>Sisa Buying Power</span><span>{rp(account.buyingPower - result.total)}</span></div>
-            <div><span>Periode</span><span>Order hari ini; rencana sampai posisi ditutup</span></div>
+            <div><span>Periode</span><span>Order hari ini</span></div>
           </div>
           {marketClosed && <div className="notice warn">Market tutup. Order beli antre dan dikirim saat sesi dibuka.</div>}
 
@@ -47,7 +47,7 @@ export default function Confirm({ stock, order, plan, result, account, marketClo
             <div className="s-head">Risiko</div>
             {gapResult !== null && (
               <div className="s-row">
-                <p>Harga dibuka langsung di <strong className="px">{pxText(gapPrice, order.price)}</strong>, di bawah SL</p>
+                <p>Jika harga dibuka langsung di <strong className="px">{pxText(gapPrice, order.price)}</strong>, di bawah SL</p>
                 <span className="amt down">{rpSigned(gapResult)}</span>
               </div>
             )}

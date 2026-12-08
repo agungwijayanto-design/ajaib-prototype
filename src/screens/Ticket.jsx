@@ -122,7 +122,7 @@ export default function Ticket({ stock, account, order, setOrder, plan, result, 
           <div className="divider" />
           <div className="settings-head">
             <div className="t">
-              <b>Pengaturan Tambahan</b>
+              <b>Pengaturan Tambahan</b><span className="chip-new">Baru</span>
               <p>Take Profit, Stop Loss, Trailing Stop</p>
             </div>
             <button type="button" className="btn outline" onClick={onOpenPlan}>{result.hasPlan ? 'Ubah' : 'Tambah'}</button>

@@ -118,7 +118,7 @@ input { font: inherit; color: inherit; }
 .plan-item .kv strong { color: var(--ink); }
 .tag { font-size: 11px; color: var(--faint); }
 .tag.new { color: var(--blue); font-weight: 700; }
-.chip-new { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--down, #f65858); color: #fff; font-size: 10.5px; font-weight: 700; vertical-align: 2px; }
+.chip-new, .switch-row .txt span.chip-new { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--down, #f65858); color: #fff; font-size: 10.5px; font-weight: 700; vertical-align: 2px; }
 .btn.text { background: none; border: 0; color: var(--blue); font-weight: 700; margin-top: 8px; }
 .toast-note { text-align: center; font-size: 12.5px; margin: 6px 0 0; }
 
