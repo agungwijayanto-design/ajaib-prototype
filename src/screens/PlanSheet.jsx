@@ -100,7 +100,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
           <div className="sec">
             <div className="check-row">
               <Check on={draft.ts.on} onChange={(v) => set('ts', { on: v })} label="Trailing Stop" />
-              <span className="name">Trailing Stop{!draft.ts.on && <span className="chip-new">Baru</span>}</span>
+              <span className="name">Trailing Stop<span className="chip-new">Baru</span></span>
             </div>
             {draft.ts.on && (
               <>
@@ -123,7 +123,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
 
                 <div className="switch-row">
                   <div className="txt">
-                    <b>Aktifkan setelah harga naik <span className="chip-new">Baru</span></b>
+                    <b>Aktifkan setelah harga naik</b>
                     <span>Trailing baru berjalan setelah harga mencapai trigger.</span>
                   </div>
                   <Switch on={draft.ts.triggerOn && tsAllowed} disabled={!tsAllowed}
