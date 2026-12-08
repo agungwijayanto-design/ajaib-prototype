@@ -1,53 +1,44 @@
 import React from 'react';
 import { rp, rpSigned } from '../lib/format.js';
 
-// Komponen "ringkasan rencana": kalimat hanya lahir dari rencana yang valid (aturan 1 di spesifikasi).
-const signedPct = (to, from) => {
+// Komponen "ringkasan rencana": baris hanya lahir dari rencana yang valid (aturan 1 di spesifikasi).
+export const signedPct = (to, from) => {
   const v = Math.round(((to - from) / from) * 1000) / 10;
-  return `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toLocaleString('id-ID')}%`;
+  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('id-ID')}%`;
 };
-// Harga ditulis tebal dengan persen terhadap harga beli: Rp470 (−6%).
-const Px = ({ v, base }) => <strong className="px">{rp(v)} ({signedPct(v, base)})</strong>;
+export const pxText = (v, base) => `${rp(v)} (${signedPct(v, base)})`;
 
+// Baris diurutkan seperti tangga harga: tertinggi di atas.
 export function planLines(r, plan, base) {
   const lines = [];
-  if (r.sl !== null) {
-    lines.push({
-      key: 'sl',
-      node: <>Jika harga turun ke <Px v={r.sl} base={base} />, order jual dikirim untuk membatasi kerugian.</>,
-      amt: r.slResult,
-      note: `jika terisi di ${r.sl}`,
-    });
+  if (r.tp !== null) {
+    lines.push({ key: 'tp', at: r.tp, head: `Naik ke ${pxText(r.tp, base)}`, tail: 'TP tersentuh, jual', amt: r.tpResult });
   }
-  if (plan.ts.on) {
+  if (plan.ts.on && r.tsStop !== null) {
     if (r.triggerOn) {
-      lines.push({
-        key: 'ts',
-        node: <>Jika harga naik ke <Px v={r.trigger} base={base} />, Trailing Stop aktif dengan stop <Px v={r.tsStop} base={base} />, lalu ikut naik {r.trailPct}% di bawah harga tertinggi.</>,
-        amt: r.lockedResult,
-        note: `minimal, jika terisi di ${r.tsStop}`,
-      });
+      lines.push({ key: 'ts', at: r.trigger, head: `Naik ke ${pxText(r.trigger, base)}`, tail: `TS aktif, stop ${pxText(r.tsStop, base)}`, amt: r.lockedResult, min: true });
     } else {
-      lines.push({
-        key: 'ts',
-        node: <>Trailing Stop aktif sejak order terisi dengan stop awal <Px v={r.tsStop} base={base} />, lalu ikut naik {r.trailPct}% di bawah harga tertinggi.</>,
-        amt: r.lockedResult,
-        note: `jika terisi di ${r.tsStop}`,
-      });
+      lines.push({ key: 'ts', at: base, head: 'Sejak order terisi', tail: `TS aktif, stop ${pxText(r.tsStop, base)}`, amt: r.lockedResult });
     }
   }
-  if (r.tp !== null) {
-    lines.push({
-      key: 'tp',
-      node: <>Jika harga naik ke <Px v={r.tp} base={base} />, order jual dikirim untuk mengambil untung.</>,
-      amt: r.tpResult,
-      note: `jika terisi di ${r.tp}`,
-    });
+  if (r.sl !== null) {
+    lines.push({ key: 'sl', at: r.sl, head: `Turun ke ${pxText(r.sl, base)}`, tail: 'SL tersentuh, jual', amt: r.slResult });
   }
-  return lines;
+  return lines.sort((a, b) => b.at - a.at);
 }
 
-export default function PlanSummary({ result, plan, base, compact }) {
+export function PlanRows({ lines }) {
+  return lines.map((l) => (
+    <div className="s-row" key={l.key}>
+      <p><strong className="px">{l.head}</strong> → {l.tail}</p>
+      <span className={`amt ${l.amt >= 0 ? 'up' : 'down'}`}>{l.min ? 'min. ' : ''}{rpSigned(l.amt)}</span>
+    </div>
+  ));
+}
+
+export const FEE_NOTE = 'Jumlah termasuk fee, jika terisi di harga tersebut.';
+
+export default function PlanSummary({ result, plan, base }) {
   if (!result.hasPlan) return null;
   if (!result.planValid) {
     return (
@@ -59,21 +50,11 @@ export default function PlanSummary({ result, plan, base, compact }) {
       </div>
     );
   }
-  const lines = planLines(result, plan, base);
   return (
     <div className="summary" aria-live="polite">
-      <div className="s-head">Ringkasan rencana · hasil setelah fee</div>
-      {lines.map((l) => (
-        <div className="s-row" key={l.key}>
-          <p>{l.node}<br /><span className="faint">{l.note}</span></p>
-          <span className={`amt ${l.amt >= 0 ? 'up' : 'down'}`}>{rpSigned(l.amt)}</span>
-        </div>
-      ))}
-      {!compact && (
-        <div className="s-row">
-          <p className="muted">Gap atau ARB bisa membuat order jual terisi lebih rendah, atau tidak terisi sama sekali.</p>
-        </div>
-      )}
+      <div className="s-head">Ringkasan rencana</div>
+      <PlanRows lines={planLines(result, plan, base)} />
+      <div className="s-foot">{FEE_NOTE}</div>
     </div>
   );
 }

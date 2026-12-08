@@ -1,10 +1,10 @@
 import React from 'react';
 import { CloseIcon } from '../components/ui.jsx';
-import { planLines } from '../components/PlanSummary.jsx';
+import { FEE_NOTE, PlanRows, planLines, pxText } from '../components/PlanSummary.jsx';
 import { pnlAt } from '../lib/plan.js';
 import { rp, rpSigned } from '../lib/format.js';
 
-// Pola mengikuti "Konfirmasi Trailing Stop" Ajaib, ditambah skenario rencana dalam rupiah.
+// Pola mengikuti "Konfirmasi Trailing Stop" Ajaib, ditambah ringkasan rencana dan risiko.
 // Muncul hanya saat Pengaturan Tambahan aktif (K6).
 export default function Confirm({ stock, order, plan, result, account, marketClosed, onClose, onSend }) {
   const lines = planLines(result, plan, order.price);
@@ -39,25 +39,21 @@ export default function Confirm({ stock, order, plan, result, account, marketClo
           {marketClosed && <div className="notice warn">Market tutup. Order beli antre dan dikirim saat sesi dibuka.</div>}
 
           <div className="summary">
-            <div className="s-head">Apa yang terjadi pada uangmu · hasil setelah fee</div>
-            {lines.map((l) => (
-              <div className="s-row" key={l.key}>
-                <p>{l.node}<br /><span className="faint">{l.note}</span></p>
-                <span className={`amt ${l.amt >= 0 ? 'up' : 'down'}`}>{rpSigned(l.amt)}</span>
-              </div>
-            ))}
+            <div className="s-head">Ringkasan rencana</div>
+            <PlanRows lines={lines} />
+            <div className="s-foot">{FEE_NOTE}</div>
+          </div>
+
+          <div className="summary risk">
+            <div className="s-head">Risiko</div>
             {gapResult !== null && (
               <div className="s-row">
-                <p>Jika harga membuka langsung di bawah Stop Loss, misalnya {rp(gapPrice)}, order terisi di harga yang tersedia.<br /><span className="faint">skenario buruk: gap turun</span></p>
+                <p>Harga dibuka langsung di <strong className="px">{pxText(gapPrice, order.price)}</strong>, di bawah SL</p>
                 <span className="amt down">{rpSigned(gapResult)}</span>
               </div>
             )}
-            <div className="s-row">
-              <p>Jika harga di ARB tanpa pembeli, order jual bisa tidak terisi dan kerugian bisa bertambah di hari berikutnya.<br /><span className="faint">skenario buruk: ARB {rp(stock.arb)}</span></p>
-              <span className="amt muted">Tidak bisa diperkirakan</span>
-            </div>
+            <div className="s-row"><p>Jika ARB tanpa pembeli, order jual bisa tidak terisi dan rugi bisa bertambah.</p></div>
           </div>
-          <p className="est">Rencana dijalankan sistem walau aplikasi tertutup. Status dan notifikasi dikirim di setiap perubahan fase.</p>
         </div>
         <div className="sh-foot two">
           <button type="button" className="btn outline" onClick={onClose}>Ubah</button>

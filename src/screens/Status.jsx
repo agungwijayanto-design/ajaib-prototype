@@ -44,10 +44,10 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall 
         <Phases phase={sim.phase} />
 
         {sim.phase === 'waiting' && toTrigger !== null && (
-          <div className="notice info">Menunggu harga menyentuh {rp(result.trigger)}, kurang {rp(Math.max(0, toTrigger))} ({(Math.max(0, toTrigger) / sim.last * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%). Sebelum itu, Stop Loss {result.sl !== null ? rp(result.sl) : 'tidak aktif'} yang menjaga.</div>
+          <div className="notice info">Kurang {rp(Math.max(0, toTrigger))} ({(Math.max(0, toTrigger) / sim.last * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%) ke trigger {rp(result.trigger)}. {result.sl !== null ? `SL ${rp(result.sl)} menjaga.` : 'Belum ada SL.'}</div>
         )}
         {sim.phase === 'active' && locked !== null && (
-          <div className="notice info">Stop saat ini {rp(effectiveStop)}. Jika terisi di harga itu, hasil setelah fee <b>{rpSigned(locked)}</b>.</div>
+          <div className="notice info">Stop saat ini {rp(effectiveStop)}, terkunci <b>{rpSigned(locked)}</b> termasuk fee.</div>
         )}
         {sim.phase === 'unfilled' && (
           <div className="notice warn">Stop sudah tersentuh, tetapi harga di ARB {rp(stock.arb)} tanpa pembeli. Order jual tetap antre sampai sesi berakhir, lalu dikirim ulang di sesi berikutnya.</div>

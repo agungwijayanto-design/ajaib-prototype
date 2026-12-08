@@ -1,5 +1,5 @@
 // Mesin simulasi fase rencana untuk demo. Semua perpindahan fase terjadi di sini.
-import { floorTick, pnlAt, tickSize } from './plan.js';
+import { ceilTick, floorTick, pnlAt, tickSize } from './plan.js';
 
 export const PHASES = {
   order: { label: 'Order antre', tone: 'muted' },
@@ -14,8 +14,8 @@ export const PHASES = {
 
 export function validPrices(lo, hi) {
   const out = [];
-  let p = lo;
-  while (p <= hi) { out.push(p); p += tickSize(p); }
+  let p = ceilTick(lo);
+  while (p <= hi) { out.push(p); p = ceilTick(p + tickSize(p)); }
   return out;
 }
 

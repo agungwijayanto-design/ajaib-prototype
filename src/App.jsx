@@ -74,13 +74,18 @@ export default function App() {
     fail: () => act((s) => S.failPlan(s)),
     sellAll: () => act((s) => S.sellAll(s)),
   };
-  const reset = () => {
+  const resetAll = () => {
     setOrder(DEFAULT_ORDER); setPlan(DEFAULT_PLAN); setFlags({ lowFunds: false, marketClosed: false });
-    setSim(null); setSheet(null); setScreen('ticket');
+    setSim(null); setSheet(null); setSimOpen(false); setScreen('intro');
+  };
+  const resetPage = () => {
+    setSheet(null);
+    if (screen === 'ticket') { setOrder(DEFAULT_ORDER); setPlan(DEFAULT_PLAN); }
+    if (screen === 'status') setSim(S.initSim(order, result, { marketClosed: flags.marketClosed }));
   };
 
   const panel = (
-    <SimPanel stock={stock} screen={screen} sim={sim} order={order} flags={flags} setFlags={setFlags} actions={actions} onReset={reset} />
+    <SimPanel stock={stock} screen={screen} sim={sim} order={order} flags={flags} setFlags={setFlags} actions={actions} onResetPage={resetPage} onResetAll={resetAll} />
   );
 
   return (

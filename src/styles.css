@@ -235,3 +235,8 @@ input { font: inherit; color: inherit; }
 }
 
 .summary .px { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.summary .s-foot { padding: 8px 12px; font-size: 12px; font-style: italic; color: var(--muted); border-top: 1px solid var(--line); }
+.summary.risk .s-head { background: var(--warn-tint); color: #5c3d00; }
+.sim-reset { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.sim-reset .btn { height: 40px; font-size: 13px; padding: 0 8px; }
+.sim-reset .btn:disabled { border-color: var(--line); color: var(--faint); cursor: default; }

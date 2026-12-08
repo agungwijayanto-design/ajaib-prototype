@@ -58,7 +58,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
                       onCommit={(v) => set('tp', { price: ceilTick(price * (1 + v / 100)) })} />
                   </div>
                 </div>
-                {r.tpResult !== null && <p className="est">Estimasi keuntungan <strong>{rpSigned(r.tpResult)}</strong> setelah fee.</p>}
+                {r.tpResult !== null && <p className="est">Estimasi keuntungan <strong>{rpSigned(r.tpResult)}</strong>, termasuk fee.</p>}
                 {errors('tp')}
                 {notices('tp')}
               </>
@@ -89,7 +89,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
                       onCommit={(v) => set('sl', { price: ceilTick(price * (1 - v / 100)) })} />
                   </div>
                 </div>
-                {r.slResult !== null && <p className="est">Estimasi kerugian <strong>{rpSigned(r.slResult)}</strong> setelah fee, jika terisi di {draft.sl.price}.</p>}
+                {r.slResult !== null && <p className="est">Estimasi kerugian <strong>{rpSigned(r.slResult)}</strong>, termasuk fee.</p>}
                 {errors('sl')}
               </>
             )}
@@ -117,18 +117,14 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
                       onCommit={(v) => set('ts', { pct: v })} />
                   </div>
                 </div>
-                <p className="est">
-                  {draft.ts.triggerOn
-                    ? `Stop awal dihitung dari harga trigger, dibulatkan ke bawah ke tick valid. Setelah aktif, jual saat harga turun ${pctText(draft.ts.pct)} dari harga tertinggi.`
-                    : `Stop awal dihitung dari harga beli. Jual saat harga turun ${pctText(draft.ts.pct)} dari harga tertinggi sejak order terisi.`}
-                </p>
+                <p className="est">{draft.ts.triggerOn && tsAllowed ? 'Stop dihitung dari harga trigger, dibulatkan ke bawah.' : 'Stop dihitung dari harga beli, dibulatkan ke bawah.'}</p>
                 {errors('ts')}
                 {notices('ts')}
 
                 <div className="switch-row">
                   <div className="txt">
                     <b>Aktifkan setelah harga naik <span className="tag new">Baru</span></b>
-                    <span>Sebelum harga trigger tersentuh, posisi hanya dijaga Stop Loss.</span>
+                    <span>Sebelum trigger, Stop Loss yang menjaga.</span>
                   </div>
                   <Switch on={draft.ts.triggerOn && tsAllowed} disabled={!tsAllowed}
                     onChange={(v) => set('ts', { triggerOn: v, trigger: draft.ts.trigger ?? ceilTick(price * 1.1) })} label="Aktifkan setelah harga naik" />
@@ -153,9 +149,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
                       </div>
                     </div>
                     {r.planValid && r.lockedResult !== null && (
-                      <p className="est">
-                        Saat {rp(r.trigger)} tersentuh: stop awal <strong>{rp(r.tsStop)}</strong>, untung terkunci minimal <strong>{rpSigned(r.lockedResult)}</strong> setelah fee, jika terisi di {r.tsStop}.
-                      </p>
+                      <p className="est">Saat {rp(r.trigger)} tersentuh: stop {rp(r.tsStop)}, terkunci <strong>{rpSigned(r.lockedResult)}</strong>.</p>
                     )}
                     {errors('trigger')}
                     {notices('trigger')}

@@ -10,7 +10,7 @@ export const STOCK = {
   low: 495,
   // Konfigurasi demo. Aturan persentase ARA/ARB terbaru per rentang harga perlu dicek di app.
   ara: 625,
-  arb: 425,
+  arb: 430,
   lotVolume: '12,4K',
   value: '6,2M',
 };

@@ -3,7 +3,7 @@ import { validPrices } from '../lib/sim.js';
 import { rp } from '../lib/format.js';
 
 // Panel simulasi: hanya untuk demo, bukan bagian dari aplikasi.
-export default function SimPanel({ stock, screen, sim, order, flags, setFlags, actions, onReset }) {
+export default function SimPanel({ stock, screen, sim, order, flags, setFlags, actions, onResetPage, onResetAll }) {
   const prices = validPrices(stock.arb, 700); // di atas ARA hari ini = hari berikutnya
   const idx = sim ? Math.max(0, prices.indexOf(sim.last)) : 0;
   const onStatus = screen === 'status' && sim;
@@ -59,7 +59,12 @@ export default function SimPanel({ stock, screen, sim, order, flags, setFlags, a
       ) : (
         <p className="muted">Kirim order dulu untuk mensimulasikan harga dan fase rencana.</p>
       )}
-      <button type="button" className="btn outline" style={{ width: '100%', marginTop: 8 }} onClick={onReset}>Reset demo</button>
+      <div className="sim-reset">
+        <button type="button" className="btn outline" disabled={!['ticket', 'status'].includes(screen)} onClick={onResetPage}
+          title={screen === 'status' ? 'Harga dan fase kembali ke saat order terkirim; rencana tetap' : 'Isian order dan rencana dikosongkan'}>Ulang halaman ini</button>
+        <button type="button" className="btn outline" onClick={onResetAll}>Ulang dari awal</button>
+      </div>
+      <p className="muted" style={{ marginTop: 6 }}>{screen === 'status' ? 'Ulang halaman ini: harga dan fase kembali ke saat order terkirim, rencana tetap.' : screen === 'ticket' ? 'Ulang halaman ini: isian order dan rencana dikosongkan.' : ''}</p>
     </aside>
   );
 }
