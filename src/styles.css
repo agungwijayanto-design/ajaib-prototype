@@ -94,7 +94,7 @@ input { font: inherit; color: inherit; }
 .total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; }
 .total .v { font-weight: 900; font-size: 17px; }
 .slider { height: 4px; background: var(--blue-tint); border-radius: 2px; margin: 18px 4px 10px; position: relative; }
-.slider::after { content: ''; position: absolute; left: -4px; top: -10px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1px solid var(--line-strong); }
+.slider::after { content: ''; position: absolute; left: clamp(-4px, calc(var(--pct, 0%) - 11px), calc(100% - 18px)); top: -10px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1px solid var(--line-strong); }
 .funds { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
 .error-line { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
 .error-line p { flex: 1; margin: 0; color: var(--error); font-size: 13px; line-height: 1.4; }

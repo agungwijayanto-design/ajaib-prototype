@@ -9,16 +9,17 @@ export const signedPct = (to, from) => {
 export const pxText = (v, base) => `${rp(v)} (${signedPct(v, base)})`;
 
 // Baris diurutkan seperti tangga harga: tertinggi di atas.
-export function planLines(r, plan, base) {
+export function planLines(r, plan, base, opts = {}) {
   const lines = [];
   if (r.tp !== null) {
     lines.push({ key: 'tp', at: r.tp, head: `Naik ke ${pxText(r.tp, base)}`, tail: 'TP tersentuh, jual', amt: r.tpResult });
   }
   if (plan.ts.on && r.tsStop !== null) {
+    const trail = opts.showTrail ? ` (trailing ${Number(plan.ts.pct).toLocaleString('id-ID')}%)` : '';
     if (r.triggerOn) {
-      lines.push({ key: 'ts', at: r.trigger, head: `Naik ke ${pxText(r.trigger, base)}`, tail: `TS aktif, stop ${pxText(r.tsStop, base)}`, amt: r.lockedResult, min: true });
+      lines.push({ key: 'ts', at: r.trigger, head: `Naik ke ${pxText(r.trigger, base)}`, tail: `TS aktif${trail}, stop ${pxText(r.tsStop, base)}`, amt: r.lockedResult, min: true });
     } else {
-      lines.push({ key: 'ts', at: base, head: 'Sejak order terisi', tail: `TS aktif, stop ${pxText(r.tsStop, base)}`, amt: r.lockedResult });
+      lines.push({ key: 'ts', at: base, head: 'Sejak order terisi', tail: `TS aktif${trail}, stop ${pxText(r.tsStop, base)}`, amt: r.lockedResult });
     }
   }
   if (r.sl !== null) {

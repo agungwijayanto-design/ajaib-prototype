@@ -2,7 +2,7 @@
 import { ceilTick, floorTick, pnlAt, tickSize } from './plan.js';
 
 export const PHASES = {
-  order: { label: 'Order antre', tone: 'muted' },
+  order: { label: 'Menunggu terisi', tone: 'muted' },
   waiting: { label: 'Menunggu trigger', tone: 'muted' },
   active: { label: 'Trailing aktif', tone: 'blue' },
   hit: { label: 'Stop tercapai', tone: 'warn' },

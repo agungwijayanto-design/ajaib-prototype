@@ -7,7 +7,7 @@ import { rp, rpSigned } from '../lib/format.js';
 // Pola mengikuti "Konfirmasi Trailing Stop" Ajaib, ditambah ringkasan rencana dan risiko.
 // Muncul hanya saat Pengaturan Tambahan aktif (K6).
 export default function Confirm({ stock, order, plan, result, account, marketClosed, onClose, onSend }) {
-  const lines = planLines(result, plan, order.price);
+  const lines = planLines(result, plan, order.price, { showTrail: true });
   const gapPrice = result.sl !== null ? result.sl - 20 : null;
   const gapResult = gapPrice !== null ? pnlAt(gapPrice, order.price, result.shares) : null;
 

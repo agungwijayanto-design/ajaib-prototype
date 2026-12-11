@@ -149,7 +149,7 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
                       </div>
                     </div>
                     {r.planValid && r.lockedResult !== null && (
-                      <p className="est">Saat {rp(r.trigger)} tersentuh: stop {rp(r.tsStop)}, terkunci min. <strong>{rpSigned(r.lockedResult)}</strong> (termasuk fee).</p>
+                      <p className="est">Saat {rp(r.trigger)} tersentuh: stop {rp(r.tsStop)}, min. <strong>{rpSigned(r.lockedResult)}</strong> jika terisi di {rp(r.tsStop)} (termasuk fee).</p>
                     )}
                     {errors('trigger')}
                     {notices('trigger')}

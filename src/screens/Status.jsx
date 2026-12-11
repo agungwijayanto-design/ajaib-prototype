@@ -6,9 +6,9 @@ import { rp, rpSigned } from '../lib/format.js';
 
 const ORDER_STEPS = ['order', 'waiting', 'active', 'hit', 'done'];
 
-function Phases({ phase }) {
+function Phases({ phase, marketClosed }) {
   const idx = ORDER_STEPS.indexOf(phase === 'unfilled' ? 'hit' : phase);
-  const labels = { order: 'Order antre', waiting: 'Tunggu trigger', active: 'Aktif', hit: 'Stop tercapai', done: 'Tereksekusi' };
+  const labels = { order: marketClosed ? 'Order antre' : 'Tunggu terisi', waiting: 'Tunggu trigger', active: 'Aktif', hit: 'Stop tercapai', done: 'Tereksekusi' };
   return (
     <ol className="phases" aria-label="Fase rencana">
       {ORDER_STEPS.map((p, i) => (
@@ -39,16 +39,16 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall 
       <div className="card">
         <div className="st-head">
           <span><b className="blue">Beli {stock.code}</b> <span className="tag">Rencana</span></span>
-          <span className={`pill ${ph.tone}`}>{ph.label}</span>
+          <span className={`pill ${ph.tone}`}>{sim.phase === 'order' && sim.marketClosed ? 'Order antre' : ph.label}</span>
         </div>
         <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>Harga terakhir {rp(sim.last)}</p>
-        <Phases phase={sim.phase} />
+        <Phases phase={sim.phase} marketClosed={sim.marketClosed} />
 
         {sim.phase === 'waiting' && toTrigger !== null && (
           <div className="notice info"><span>Kurang {rp(Math.max(0, toTrigger))} ({(Math.max(0, toTrigger) / sim.last * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%) ke trigger {rp(result.trigger)}. {result.sl !== null ? `SL ${rp(result.sl)} menjaga.` : 'Belum ada SL.'}</span></div>
         )}
         {sim.phase === 'active' && locked !== null && (
-          <div className="notice info"><span>Stop saat ini {rp(effectiveStop)}, terkunci min. <b>{rpSigned(locked)}</b> termasuk fee.</span></div>
+          <div className="notice info"><span>Stop saat ini {rp(effectiveStop)}, min. <b>{rpSigned(locked)}</b> jika terisi di {rp(effectiveStop)}, termasuk fee.</span></div>
         )}
         {sim.phase === 'unfilled' && (
           <div className="notice warn"><span>Stop sudah tersentuh, tetapi harga di ARB {rp(stock.arb)} tanpa pembeli. Order jual tetap antre sampai sesi berakhir, lalu dikirim ulang di sesi berikutnya.</span></div>

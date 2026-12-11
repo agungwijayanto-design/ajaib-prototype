@@ -110,7 +110,7 @@ export default function Ticket({ stock, account, order, setOrder, plan, result, 
           </div>
 
           <div className="total"><span>Total Beli (Plus Fee)</span><span className="v">{rp(result.total)}</span></div>
-          <div className="slider" aria-hidden="true" />
+          <div className="slider" aria-hidden="true" style={{ '--pct': `${Math.min(100, Math.max(0, (result.total / account.buyingPower) * 100))}%` }} />
           <div className="funds"><span>Cash</span><span>{rp(account.buyingPower)}</span></div>
           {fundsErr && (
             <div className="error-line">
