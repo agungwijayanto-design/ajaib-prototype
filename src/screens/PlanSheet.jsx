@@ -5,7 +5,7 @@ import { pctText, rp, rpSigned } from '../lib/format.js';
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
-export default function PlanSheet({ order, plan, stock, account, onClose, onSave }) {
+export default function PlanSheet({ order, plan, stock, account, onClose, onSave, title = 'Pengaturan Tambahan', note = null, extra = null, guard = null }) {
   const [draft, setDraft] = useState(plan);
   const r = useMemo(() => computePlan(order, draft, stock, account), [order, draft, stock, account]);
   const set = (key, patch) => setDraft((d) => ({ ...d, [key]: { ...d[key], ...patch } }));
@@ -23,17 +23,19 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
   const errors = (...fs) => errByField(...fs).map((e) => <Notice key={e.code + e.field} item={e} tone="err" />);
 
   const tsAllowed = order.account === 'cash' || order.account === 'reguler';
+  const guardMsg = guard ? guard(r) : null; // v2: cek tambahan saat rencana diubah setelah order terkirim
 
   return (
     <div className="scrim" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label="Pengaturan Tambahan" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="grab" />
         <div className="sh-head">
-          <h2>Pengaturan Tambahan</h2>
+          <h2>{title}</h2>
           <button type="button" className="icon-btn" aria-label="Tutup" onClick={onClose}><CloseIcon /></button>
         </div>
 
         <div className="sh-body">
+          {note && <div className="notice info" style={{ marginTop: 0 }}><span>{note}</span></div>}
           {/* Take Profit */}
           <div className="sec">
             <div className="check-row">
@@ -158,10 +160,12 @@ export default function PlanSheet({ order, plan, stock, account, onClose, onSave
               </>
             )}
           </div>
+          {extra}
         </div>
 
         <div className="sh-foot">
-          <button type="button" className="btn primary block" disabled={!r.planValid}
+          {guardMsg && <div className="notice err" style={{ marginTop: 0, marginBottom: 8 }}><span>{guardMsg}</span></div>}
+          <button type="button" className="btn primary block" disabled={!r.planValid || !!guardMsg}
             onClick={() => onSave({ ...draft, ts: { ...draft.ts, triggerOn: draft.ts.triggerOn && tsAllowed } })}>
             Simpan
           </button>

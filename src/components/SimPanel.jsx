@@ -1,11 +1,11 @@
 import React from 'react';
-import { validPrices } from '../lib/sim.js';
+import { FAIL_REASONS, canFillMore, heldLots, validPrices } from '../lib/sim.js';
 import { ceilTick, floorTick, tickSize } from '../lib/plan.js';
 import { rp } from '../lib/format.js';
 import { signedPct } from './PlanSummary.jsx';
 
 // Tombol "setelah trigger tersentuh": dihitung dari harga tertinggi dan stop saat ini.
-function afterTrigger(sim, sl) {
+function afterTrigger(sim, sl, arbPrice) {
   const high = sim.high;
   const stop = Math.max(sim.stop, sl ?? 0);
   let above = floorTick((high + stop) / 2);
@@ -13,7 +13,8 @@ function afterTrigger(sim, sl) {
   return [
     { key: 'above', label: 'Turun, belum kena stop', p: above, gap: false, show: above < high },
     { key: 'stop', label: 'Turun ke stop', p: stop, gap: false, show: true },
-    { key: 'gap', label: 'Gap melewati stop', p: floorTick(stop * 0.95), gap: true, show: true },
+    // v2: gap paling dalam dalam satu hari adalah ARB.
+    { key: 'gap', label: 'Gap melewati stop', p: Math.max(arbPrice, floorTick(stop * 0.95)), gap: true, show: Math.max(arbPrice, floorTick(stop * 0.95)) < stop },
     { key: 'up', label: 'Naik lagi', p: ceilTick(high * 1.05), gap: false, show: true },
   ].filter((b) => b.show);
 }
@@ -40,7 +41,7 @@ export default function SimPanel({ stock, screen, sim, order, result, flags, set
           <div className="sim-group">
             <b>Order beli</b>
             <div className="sim-btns">
-              <button type="button" disabled={!(sim.phase === 'order' || (sim.orderStatus === 'Partial Matched' && !['done', 'cancelled'].includes(sim.phase)))} onClick={() => actions.fill(order.lots)}>Terisi penuh</button>
+              <button type="button" disabled={!(sim.phase === 'order' || canFillMore(sim))} onClick={() => actions.fill(order.lots)}>Terisi penuh</button>
               <button type="button" disabled={sim.phase !== 'order'} onClick={() => actions.fill(Math.max(1, Math.floor(order.lots * 0.4)))}>Terisi sebagian (40%)</button>
             </div>
           </div>
@@ -60,7 +61,7 @@ export default function SimPanel({ stock, screen, sim, order, result, flags, set
               <b>Setelah trigger tersentuh</b>
               <span className="muted">Persen dari harga tertinggi {rp(sim.high)}.</span>
               <div className="sim-btns">
-                {afterTrigger(sim, result.sl).map((b) => (
+                {afterTrigger(sim, result.sl, stock.arb).map((b) => (
                   <button type="button" key={b.key} onClick={() => (b.gap ? actions.gap(b.p) : actions.price(b.p))}>
                     {b.label}: {rp(b.p)} ({signedPct(b.p, sim.high)})
                   </button>
@@ -72,7 +73,7 @@ export default function SimPanel({ stock, screen, sim, order, result, flags, set
             <b>Kondisi pasar</b>
             <div className="sim-btns">
               <button type="button" onClick={() => actions.gap(600)}>Gap naik ke 600</button>
-              <button type="button" onClick={() => actions.gap(450)}>Gap turun ke 450</button>
+              <button type="button" onClick={() => actions.gap(stock.arb)}>Gap turun ke ARB {stock.arb}</button>
               <button type="button" onClick={actions.arb}>Kena ARB</button>
               <button type="button" disabled={sim.phase !== 'unfilled'} onClick={actions.buyers}>Pembeli muncul</button>
             </div>
@@ -80,8 +81,15 @@ export default function SimPanel({ stock, screen, sim, order, result, flags, set
           <div className="sim-group">
             <b>Kejadian lain</b>
             <div className="sim-btns">
-              <button type="button" onClick={actions.fail}>Rencana gagal dibuat</button>
+              <button type="button" disabled={!(['waiting', 'active'].includes(sim.phase) && heldLots(sim) > 1)}
+                onClick={() => actions.sellPart(Math.floor(heldLots(sim) / 2))}>Jual manual sebagian (50%)</button>
               <button type="button" onClick={actions.sellAll}>Jual manual semua (rencana batal)</button>
+            </div>
+            <span className="muted">Rencana gagal dibuat, karena:</span>
+            <div className="sim-btns">
+              {Object.entries(FAIL_REASONS).map(([k, v]) => (
+                <button type="button" key={k} disabled={['done', 'cancelled', 'hit', 'unfilled', 'failed'].includes(sim.phase)} onClick={() => actions.fail(k)}>{v.label}</button>
+              ))}
             </div>
           </div>
         </>

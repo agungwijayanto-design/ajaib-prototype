@@ -3,17 +3,19 @@ import { ACCOUNT, DEFAULT_ORDER, DEFAULT_PLAN, STOCK } from './content.js';
 import { computePlan } from './lib/plan.js';
 import * as S from './lib/sim.js';
 import Detail from './screens/Detail.jsx';
-import Ticket from './screens/Ticket.jsx';
+import Ticket, { OrderbookPanel } from './screens/Ticket.jsx';
 import PlanSheet from './screens/PlanSheet.jsx';
 import Confirm from './screens/Confirm.jsx';
 import Status from './screens/Status.jsx';
 import SimPanel from './components/SimPanel.jsx';
 import { CloseIcon } from './components/ui.jsx';
+import { rp } from './lib/format.js';
 
 function Intro({ onStart }) {
   return (
     <div className="screen" style={{ padding: '32px 24px' }}>
       <p className="muted" style={{ fontSize: 13, margin: 0 }}>Prototipe case study · bukan aplikasi resmi Ajaib</p>
+      <p style={{ margin: '10px 0 0' }}><span className="v2-tag">v2 · dibuat setelah submit</span></p>
       <h1 style={{ fontSize: 26, fontWeight: 900, lineHeight: 1.25 }}>Rencana keluar bersyarat, dipasang saat membeli</h1>
       <p style={{ lineHeight: 1.6 }}>
         Trailing Stop di Ajaib langsung aktif sejak order beli terisi. Trader yang tidak bisa terus memantau layar harus memilih antara stop ketat
@@ -24,6 +26,7 @@ function Intro({ onStart }) {
         sebelum itu jika diaktifkan, dan konsekuensinya dijelaskan sebelum order dikirim.
       </p>
       <p className="muted" style={{ fontSize: 13, lineHeight: 1.6 }}>Coba: Beli → Ubah Pengaturan Tambahan → Beli → Kirim Order, lalu gerakkan harga di panel simulasi. Data ABCD fiktif; fee mengikuti Ajaib (beli 0,15%, jual 0,25%).</p>
+      <p className="muted" style={{ fontSize: 13, lineHeight: 1.6 }}>Tambahan v2 dari evaluasi: Batalkan dan Ubah Rencana di Keterangan Order, jual manual sebagian, risiko gap memakai ARB harian (7%), sisa order beli dibatalkan saat rencana keluar berjalan, dan alasan saat rencana gagal.</p>
       <button type="button" className="btn primary block" style={{ marginTop: 16 }} onClick={onStart}>Mulai</button>
     </div>
   );
@@ -51,11 +54,35 @@ function SentSheet({ marketClosed, onSee, onClose }) {
   );
 }
 
+// v2: konfirmasi sebelum rencana dibatalkan dari Keterangan Order.
+function CancelPlanSheet({ sim, onConfirm, onClose }) {
+  const held = S.heldLots(sim);
+  return (
+    <div className="scrim" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="Batalkan rencana" onClick={(e) => e.stopPropagation()}>
+        <div className="grab" />
+        <div className="sh-head"><h2>Batalkan rencana?</h2><button type="button" className="icon-btn" aria-label="Tutup" onClick={onClose}><CloseIcon /></button></div>
+        <div className="sh-body">
+          <p style={{ margin: 0, lineHeight: 1.5 }}>
+            {held > 0
+              ? `Stop Loss, Trailing Stop, dan Take Profit untuk ${held} lot akan dihapus. Saham tetap kamu pegang, tanpa perlindungan otomatis.`
+              : 'Rencana keluar dihapus. Order beli tetap berjalan; saat terisi, tidak ada Stop Loss atau Trailing Stop yang menjaga.'}
+          </p>
+        </div>
+        <div className="sh-foot two">
+          <button type="button" className="btn outline" onClick={onClose}>Kembali</button>
+          <button type="button" className="btn primary" onClick={onConfirm}>Batalkan Rencana</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [screen, setScreen] = useState('intro');
   const [order, setOrder] = useState(DEFAULT_ORDER);
   const [plan, setPlan] = useState(DEFAULT_PLAN);
-  const [sheet, setSheet] = useState(null); // 'plan' | 'confirm' | 'sent'
+  const [sheet, setSheet] = useState(null); // 'plan' | 'confirm' | 'sent' | 'edit' | 'cancelPlan'
   const [flags, setFlags] = useState({ lowFunds: false, marketClosed: false });
   const [sim, setSim] = useState(null);
   const [simOpen, setSimOpen] = useState(false);
@@ -76,8 +103,22 @@ export default function App() {
     gap: (p) => act((s) => S.setPrice({ ...s, marketClosed: false }, ctx, p, { gap: true })),
     arb: () => act((s) => S.arb(s, ctx)),
     buyers: () => act((s) => S.buyersReturn(s, ctx)),
-    fail: () => act((s) => S.failPlan(s)),
+    fail: (reason) => act((s) => S.failPlan(s, reason)),
+    sellPart: (lots) => act((s) => S.sellPart(s, ctx, lots)),
     sellAll: () => act((s) => S.sellAll(s)),
+  };
+  // v2: Ubah Rencana memakai sheet Pengaturan Tambahan yang sama, rencana baru langsung dievaluasi.
+  const savePlanEdit = (p) => {
+    const nextResult = computePlan(order, p, stock, account);
+    setPlan(p);
+    setSheet(null);
+    act((s) => S.replan(s, { order, result: nextResult, stock }));
+  };
+  const editGuard = (r) => {
+    if (!sim || !['waiting', 'active'].includes(sim.phase)) return null;
+    if (r.sl !== null && r.sl >= sim.last) return `Stop Loss harus di bawah harga terakhir ${rp(sim.last)}.`;
+    if (r.tp !== null && r.tp <= sim.last) return `Take Profit harus di atas harga terakhir ${rp(sim.last)}.`;
+    return null;
   };
   const resetAll = () => {
     setOrder(DEFAULT_ORDER); setPlan(DEFAULT_PLAN); setFlags({ lowFunds: false, marketClosed: false });
@@ -104,11 +145,22 @@ export default function App() {
         )}
         {screen === 'status' && sim && (
           <Status stock={stock} order={order} result={result} sim={sim} onBack={() => setScreen('ticket')}
-            onReinstall={() => act((s) => S.reinstall(s, ctx))} />
+            onReinstall={() => act((s) => S.reinstall(s, ctx))}
+            onCancelPlan={() => setSheet('cancelPlan')} onEditPlan={() => setSheet('edit')} />
         )}
         {sheet === 'plan' && (
           <PlanSheet order={order} plan={plan} stock={stock} account={account}
             onClose={() => setSheet(null)} onSave={(p) => { setPlan(p); setSheet(null); }} />
+        )}
+        {sheet === 'edit' && sim && (
+          <PlanSheet order={order} plan={plan} stock={stock} account={account} guard={editGuard}
+            note={`Mengubah rencana untuk ${S.heldLots(sim) > 0 ? `${S.heldLots(sim)} lot yang kamu pegang` : `${order.lots} lot yang menunggu terisi`}. Harga terakhir ${rp(sim.last)}.`}
+            extra={<div className="sec"><h3 className="card-title" style={{ margin: '4px 0 8px' }}>Orderbook</h3><OrderbookPanel stock={{ ...stock, high: Math.max(stock.high, sim.high ?? 0, sim.last), low: Math.min(stock.low, sim.last) }} center={sim.last} /></div>}
+            onClose={() => setSheet(null)} onSave={savePlanEdit} />
+        )}
+        {sheet === 'cancelPlan' && sim && (
+          <CancelPlanSheet sim={sim} onClose={() => setSheet(null)}
+            onConfirm={() => { act((s) => S.cancelPlan(s)); setSheet(null); }} />
         )}
         {sheet === 'confirm' && (
           <Confirm stock={stock} order={order} plan={plan} result={result} account={account} marketClosed={flags.marketClosed}

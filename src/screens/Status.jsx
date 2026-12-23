@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChevronLeft } from '../components/ui.jsx';
-import { PHASES } from '../lib/sim.js';
+import { FAIL_REASONS, PHASES, heldLots } from '../lib/sim.js';
 import { pnlAt } from '../lib/plan.js';
 import { rp, rpSigned } from '../lib/format.js';
 
@@ -21,9 +21,13 @@ function Phases({ phase, marketClosed }) {
 }
 
 // Struktur mengikuti "Keterangan Order" Ajaib, ditambah Harga Trigger dan fase rencana.
-export default function Status({ stock, order, result, sim, onBack, onReinstall }) {
+export default function Status({ stock, order, result, sim, onBack, onReinstall, onCancelPlan, onEditPlan }) {
   const ph = PHASES[sim.phase];
-  const shares = sim.filledLots * 100;
+  const held = heldLots(sim);
+  const shares = held * 100;
+  const live = ['order', 'waiting', 'active'].includes(sim.phase); // v2: rencana masih bisa diubah atau dibatalkan
+  const failInfo = sim.failReason ? FAIL_REASONS[sim.failReason] : null;
+  const restNote = sim.buyCancelled ? ` Sisa ${sim.buyCancelled} lot order beli dibatalkan otomatis; buying power kembali.` : '';
   const effectiveStop = sim.stop !== null ? Math.max(sim.stop, result.sl ?? 0) : result.sl;
   const locked = sim.phase === 'active' && effectiveStop !== null && shares > 0 ? pnlAt(effectiveStop, order.price, shares) : null;
   const floating = ['waiting', 'active'].includes(sim.phase) && shares > 0 ? pnlAt(sim.last, order.price, shares) : null;
@@ -47,21 +51,32 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall 
         {sim.phase === 'waiting' && toTrigger !== null && (
           <div className="notice info"><span>Kurang {rp(Math.max(0, toTrigger))} ({(Math.max(0, toTrigger) / sim.last * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%) ke trigger {rp(result.trigger)}. {result.sl !== null ? `SL ${rp(result.sl)} menjaga.` : 'Belum ada SL.'}</span></div>
         )}
+        {sim.soldLots > 0 && ['waiting', 'active'].includes(sim.phase) && (
+          <div className="notice info"><span>Kamu menjual manual {sim.soldLots} lot. Rencana kini berlaku untuk {held} lot yang tersisa.</span></div>
+        )}
         {sim.phase === 'active' && locked !== null && (
           <div className="notice info"><span>Stop saat ini {rp(effectiveStop)}, min. <b>{rpSigned(locked)}</b> jika terisi di {rp(effectiveStop)}, termasuk fee.</span></div>
         )}
         {sim.phase === 'unfilled' && (
-          <div className="notice warn"><span>Stop sudah tersentuh, tetapi harga di ARB {rp(stock.arb)} tanpa pembeli. Order jual tetap antre sampai sesi berakhir, lalu dikirim ulang di sesi berikutnya.</span></div>
+          <div className="notice warn"><span>Stop sudah tersentuh, tetapi harga di ARB {rp(stock.arb)} tanpa pembeli. Order jual tetap antre sampai sesi berakhir, lalu dikirim ulang di sesi berikutnya.{restNote}</span></div>
         )}
         {sim.phase === 'done' && sim.exit && (
-          <div className={`notice ${sim.exit.pnl >= 0 ? 'ok' : 'err'}`}><span>Terjual {sim.filledLots} lot di {rp(sim.exit.price)}. Hasil setelah fee <b>{rpSigned(sim.exit.pnl)}</b>.</span></div>
+          <div className={`notice ${sim.exit.pnl >= 0 ? 'ok' : 'err'}`}><span>Terjual {sim.exit.lots} lot di {rp(sim.exit.price)}. Hasil setelah fee <b>{rpSigned(sim.exit.pnl)}</b>.{restNote}</span></div>
         )}
         {sim.phase === 'failed' && (
-          <div className="notice err"><span>Rencana gagal dipasang. {sim.filledLots > 0 ? 'Posisimu saat ini tidak terlindungi.' : 'Pasang ulang sebelum order terisi.'}
+          <div className="notice err"><span>Rencana gagal dipasang{failInfo ? <>: <b>{failInfo.text}</b></> : '.'} {sim.filledLots > 0 ? 'Posisimu saat ini tidak terlindungi.' : 'Pasang ulang sebelum order terisi.'}{failInfo ? ` ${failInfo.next}` : ''}
             <button type="button" className="act" onClick={onReinstall}>Pasang ulang</button></span>
           </div>
         )}
-        {sim.phase === 'cancelled' && <div className="notice warn"><span>Rencana batal karena posisi sudah dijual manual.</span></div>}
+        {sim.phase === 'cancelled' && (sim.cancelReason === 'user'
+          ? <div className="notice warn"><span>Rencana dibatalkan. {sim.filledLots > 0 ? 'Posisi tetap dipegang tanpa Stop Loss dan Trailing Stop.' : 'Order beli tetap berjalan tanpa rencana keluar.'}</span></div>
+          : <div className="notice warn"><span>Rencana batal karena posisi sudah dijual manual.</span></div>)}
+        {live && (
+          <div className="st-actions">
+            <button type="button" className="btn outline" onClick={onCancelPlan}>Batalkan</button>
+            <button type="button" className="btn primary" onClick={onEditPlan}>Ubah Rencana</button>
+          </div>
+        )}
       </div>
 
       <div className="card">
@@ -86,7 +101,9 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall 
           <div><span>Status</span><span>{sim.orderStatus}</span></div>
           <div><span>Harga</span><span>{rp(order.price)}</span></div>
           <div><span>Lot terisi</span><span>{sim.filledLots} / {order.lots}</span></div>
-          <div><span>Total Beli (Plus Fee)</span><span>{rp(result.total)}</span></div>
+          {sim.soldLots > 0 && sim.cancelReason !== 'sold' && <div><span>Dijual manual</span><span>{sim.soldLots} lot</span></div>}
+          {sim.buyCancelled > 0 && <div><span>Sisa order dibatalkan</span><span>{sim.buyCancelled} lot</span></div>}
+          <div><span>Total Beli (Plus Fee)</span><span>{rp(sim.buyCancelled ? Math.ceil(sim.filledLots * 100 * order.price * 1.0015) : result.total)}</span></div>
         </div>
       </div>
 

@@ -8,8 +8,10 @@ import { rp, rpSigned } from '../lib/format.js';
 // Muncul hanya saat Pengaturan Tambahan aktif (K6).
 export default function Confirm({ stock, order, plan, result, account, marketClosed, onClose, onSend }) {
   const lines = planLines(result, plan, order.price, { showTrail: true });
-  const gapPrice = result.sl !== null ? result.sl - 20 : null;
-  const gapResult = gapPrice !== null ? pnlAt(gapPrice, order.price, result.shares) : null;
+  // v2: skenario terburuk satu hari = harga dibuka langsung di ARB hari itu (bukan selisih tetap dari SL).
+  const arbPrice = stock.arb;
+  const slBelowArb = result.sl !== null && result.sl <= arbPrice;
+  const arbResult = !slBelowArb ? pnlAt(arbPrice, order.price, result.shares) : null;
 
   return (
     <div className="scrim" onClick={onClose}>
@@ -45,13 +47,17 @@ export default function Confirm({ stock, order, plan, result, account, marketClo
 
           <div className="summary risk">
             <div className="s-head">Risiko</div>
-            {gapResult !== null && (
+            {arbResult !== null && (
               <div className="s-row">
-                <p>Jika harga dibuka langsung di <strong className="px">{pxText(gapPrice, order.price)}</strong>, di bawah SL</p>
-                <span className="amt down">{rpSigned(gapResult)}</span>
+                <p>{result.sl !== null ? 'Jika harga dibuka langsung di ARB ' : 'Tanpa SL, jika harga turun sampai ARB '}<strong className="px">{pxText(arbPrice, order.price)}</strong>{result.sl !== null ? ', di bawah SL' : ''}</p>
+                <span className="amt down">{rpSigned(arbResult)}</span>
               </div>
             )}
+            {slBelowArb && (
+              <div className="s-row"><p>SL di bawah ARB hari ini ({rp(arbPrice)}), jadi gap satu hari tidak melewatinya. Risiko terbesar: ARB berturut-turut.</p></div>
+            )}
             <div className="s-row"><p>Jika ARB tanpa pembeli, order jual bisa tidak terisi dan rugi bisa bertambah.</p></div>
+            <div className="s-row"><p>Jika rencana keluar berjalan sebelum order beli terisi penuh, sisa order beli dibatalkan otomatis.</p></div>
           </div>
         </div>
         <div className="sh-foot two">

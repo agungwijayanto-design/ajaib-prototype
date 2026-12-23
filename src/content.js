@@ -8,9 +8,11 @@ export const STOCK = {
   open: 500,
   high: 510,
   low: 495,
-  // Konfigurasi demo. Aturan persentase ARA/ARB terbaru per rentang harga perlu dicek di app.
+  // v2: mengikuti aturan BEI 19 Okt–31 Des 2026. ARA 25% (Rp200–Rp5.000), ARB asimetris 7%.
+  // 500 × 93% = 465, dibulatkan ke atas ke fraksi Rp2 (harga di bawah Rp500) menjadi 466.
+  // Mulai 1 Jan 2027 ARB kembali simetris dengan ARA; di produk angka ini diambil dari data bursa harian.
   ara: 625,
-  arb: 430,
+  arb: 466,
   lotVolume: '12,4K',
   value: '6,2M',
 };

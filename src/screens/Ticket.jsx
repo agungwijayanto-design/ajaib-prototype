@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { BoltIcon, ChevronDown, ChevronLeft, InfoIcon, Notice, Stepper } from '../components/ui.jsx';
 import PlanSummary from '../components/PlanSummary.jsx';
 import { ACCOUNTS, ORDERBOOK } from '../content.js';
-import { pct, stepPrice } from '../lib/plan.js';
+import { ceilTick, floorTick, pct, stepPrice, tickSize } from '../lib/plan.js';
 import { num, pctText, rp } from '../lib/format.js';
 
 function ChangeText({ stock }) {
@@ -12,8 +12,16 @@ function ChangeText({ stock }) {
   return <span className={cls}>{stock.last} ({d > 0 ? '+' : ''}{pctText(p)})</span>;
 }
 
-export function OrderbookPanel({ stock }) {
-  const rows = ORDERBOOK.bids.map((b, i) => ({ b, a: ORDERBOOK.asks[i] }));
+// v2: `center` menggeser orderbook ke harga terakhir, dipakai di sheet Ubah Rencana.
+export function OrderbookPanel({ stock, center = null }) {
+  let rows = ORDERBOOK.bids.map((b, i) => ({ b, a: ORDERBOOK.asks[i] }));
+  if (center !== null) {
+    const bids = []; let p = center;
+    for (let i = 0; i < 5; i += 1) { bids.push(p); p = floorTick(p - tickSize(p - 1)); }
+    const asks = []; p = center;
+    for (let i = 0; i < 5; i += 1) { p = ceilTick(p + tickSize(p)); asks.push(p); }
+    rows = rows.map(({ b, a }, i) => ({ b: { ...b, price: bids[i] }, a: { ...a, price: asks[i] } }));
+  }
   return (
     <>
       <div className="stats">
