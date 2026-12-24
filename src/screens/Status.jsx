@@ -83,7 +83,7 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall,
           <div><span>Harga Tertinggi</span><span>{sim.high !== null ? rp(sim.high) : '-'}</span></div>
           <div className="strong"><span>Harga Stop Saat Ini</span><span>{sim.stop !== null ? rp(sim.stop) : '-'}</span></div>
           {floating !== null && (
-            <div><span>Untung belum terealisasi (termasuk fee)</span><span className={floating >= 0 ? 'up' : 'down'}>{rpSigned(floating)}</span></div>
+            <div><span>Untung belum terealisasi (+fee)</span><span className={floating >= 0 ? 'up' : 'down'}>{rpSigned(floating)}</span></div>
           )}
           <div><span>Stop Loss</span><span>{result.sl !== null ? rp(result.sl) : '-'}</span></div>
           <div><span>Take Profit</span><span>{result.tp !== null ? rp(result.tp) : '-'}</span></div>
