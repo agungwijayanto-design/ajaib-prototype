@@ -34,6 +34,7 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall,
   const toTrigger = sim.phase === 'waiting' && result.triggerOn ? result.trigger - sim.last : null;
 
   return (
+    <>
     <div className="screen">
       <div className="topbar">
         <button type="button" className="back" aria-label="Kembali ke ticket" onClick={onBack}><ChevronLeft /></button>
@@ -71,12 +72,6 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall,
         {sim.phase === 'cancelled' && (sim.cancelReason === 'user'
           ? <div className="notice warn"><span>Rencana dibatalkan. {sim.filledLots > 0 ? 'Posisi tetap dipegang tanpa Stop Loss dan Trailing Stop.' : 'Order beli tetap berjalan tanpa rencana keluar.'}</span></div>
           : <div className="notice warn"><span>Rencana batal karena posisi sudah dijual manual.</span></div>)}
-        {live && (
-          <div className="st-actions">
-            <button type="button" className="btn outline" onClick={onCancelPlan}>Batalkan</button>
-            <button type="button" className="btn primary" onClick={onEditPlan}>Ubah Rencana</button>
-          </div>
-        )}
       </div>
 
       <div className="card">
@@ -112,5 +107,12 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall,
         <ul className="log">{sim.log.map((l, i) => <li key={i}>{l}</li>)}</ul>
       </div>
     </div>
+    {live && (
+      <div className="bottom st-actions">
+        <button type="button" className="btn outline" onClick={onCancelPlan}>Batalkan</button>
+        <button type="button" className="btn primary" onClick={onEditPlan}>Ubah Rencana</button>
+      </div>
+    )}
+    </>
   );
 }

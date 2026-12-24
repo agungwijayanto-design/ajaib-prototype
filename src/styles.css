@@ -247,6 +247,6 @@ input { font: inherit; color: inherit; }
 .sim-reset .btn:disabled { border-color: var(--line); color: var(--faint); cursor: default; }
 
 /* v2: tombol Batalkan dan Ubah Rencana di Keterangan Order */
-.st-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.st-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .st-actions .btn { padding: 0 12px; font-size: 14px; }
 .v2-tag { display: inline-block; background: var(--blue-tint); color: var(--blue); font-weight: 700; font-size: 12px; border-radius: 6px; padding: 2px 8px; }
