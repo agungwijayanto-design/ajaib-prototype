@@ -70,8 +70,8 @@ function CancelPlanSheet({ sim, onConfirm, onClose }) {
           </p>
         </div>
         <div className="sh-foot two">
-          <button type="button" className="btn outline" onClick={onClose}>Kembali</button>
-          <button type="button" className="btn primary" onClick={onConfirm}>Batalkan Rencana</button>
+          <button type="button" className="btn outline" onClick={onConfirm}>Batalkan</button>
+          <button type="button" className="btn primary" onClick={onClose}>Kembali</button>
         </div>
       </div>
     </div>

@@ -110,7 +110,7 @@ export default function Status({ stock, order, result, sim, onBack, onReinstall,
     {live && (
       <div className="bottom st-actions">
         <button type="button" className="btn outline" onClick={onCancelPlan}>Batalkan</button>
-        <button type="button" className="btn primary" onClick={onEditPlan}>Ubah Rencana</button>
+        <button type="button" className="btn outline" onClick={onEditPlan}>Ubah Rencana</button>
       </div>
     )}
     </>
